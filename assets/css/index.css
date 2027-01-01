@@ -25,7 +25,6 @@ body {
   display: block;
   width: 100vw;
   height: 100vh;
-  background: #000;
   z-index: 1;
 }
 
@@ -65,14 +64,8 @@ body {
   background: rgba(0, 18, 0, 0.14);
   box-shadow: 0 0 14px rgba(0, 255, 80, 0.05), inset 0 0 16px rgba(0, 255, 80, 0.025);
   backdrop-filter: blur(2px);
-  /* 核心修改：使用 fit-content 让宽度自适应内容 */
   width: fit-content;
-  /* 确保没有其他宽度设置覆盖 */
-  width: -moz-fit-content; /* Firefox 兼容 */
-  width: -webkit-fit-content; /* Chrome/Safari 兼容 */
-  /* 限制最大宽度，防止在宽屏幕上过宽 */
-  max-width: calc(100vw - 48px); 
-  box-sizing: border-box;
+  max-width: calc(100vw - 48px);
 }
 
 

@@ -34,6 +34,12 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
+      # [优化] 缓存 _prop/edl2srt 的 Cargo 依赖与编译中间产物，加快后续发版速度
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: _prop/edl2srt
+
       # [保持原样] 第 3 步：编译项目
       - name: Build Executable
         run: |
@@ -86,30 +92,36 @@ jobs:
         with:
           targets: x86_64-pc-windows-msvc
 
+      # [优化] 缓存 _prop/zqinfoss 的 Cargo 依赖与编译中间产物，加快后续发版速度
+      - name: Rust Cache
+        uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: _prop/zqinfoss
+
       # [保持原样] 第 3 步：编译项目
       - name: Build Executable
         run: |
           cd _prop/zqinfoss
           cargo build --release --target x86_64-pc-windows-msvc
 
-      # [修改] 第 4 步：重命名 exe 文件，提取出 v* 部分作为名字
+      # [修改] 第 4 步：重命名 exe 文件，提取出纯版本号（如 1.2.0）作为名字
       - name: Rename Executable
         run: |
           cd _prop/zqinfoss/target/x86_64-pc-windows-msvc/release/
-          # 获取完整的 tag 名（如 zqinfoss-v1.0.0）
+          # 获取完整的 tag 名（如 zqinfoss-v1.2.0）
           $full_tag = "${{ github.ref_name }}"
-          # 截取从 "-v" 开始的部分，得到 "v1.0.0"
-          $version = $full_tag.Substring($full_tag.IndexOf('-v') + 1)
-          # 把 exe 改名为 zqinfoss-v1.0.0-windows-x64.exe
-          Rename-Item -Path zqinfoss.exe -NewName "zqinfoss-$version-windows-x64.exe"
+          # 截取 "-v" 之后的部分，得到纯版本号 "1.2.0"
+          $version = $full_tag.Substring($full_tag.IndexOf('-v') + 2)
+          # 把 exe 改名为 zqinfoss-1.2.0-windows-amd64-portable.exe（与 build.rs 保持一致）
+          Rename-Item -Path zqinfoss.exe -NewName "zqinfoss-$version-windows-amd64-portable.exe"
 
       # [保持原样] 第 5 步：上传到 GitHub Releases
       - name: Upload to Release
         uses: softprops/action-gh-release@v3
         with:
-          # 【修改点】这里用通配符 v* 匹配刚才改名后的文件
+          # 使用通配符匹配刚才改名后的便携版 exe
           files: |
-            _prop/zqinfoss/target/x86_64-pc-windows-msvc/release/zqinfoss-v*-windows-x64.exe
+            _prop/zqinfoss/target/x86_64-pc-windows-msvc/release/zqinfoss-*-windows-amd64-portable.exe
           tag_name: ${{ github.ref_name }}
           name: ${{ github.ref_name }}
           body_path: _prop/zqinfoss/CHANGELOG.md

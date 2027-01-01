@@ -6,7 +6,7 @@ ___
 
 > I’m thrilled to have put together some scripts using AI. My sincere thanks go out to those pushing the boundaries of science, and of course, to the "machines?" themselves.
 >
-> Most of the README's text was translated by [gemini-3-flash-preview](https://blog.google/products/gemini/gemini-3-flash/ "blog.google") or [hy-mt2-pro](https://github.com/Tencent-Hunyuan/Hy-MT2 "github").
+> Most of the README's text was translated by [Gemini](https://gemini.google.com/ "gemini.google.com") or [Hy-MT](https://github.com/Tencent-Hunyuan/Hy-MT "github").
 
 ___
 
@@ -24,11 +24,21 @@ ___
 ## _prop\WhisperLiveKitp
 
 - This is the Docker command for [WhisperLiveKitp](https://github.com/QuentinFuxa/WhisperLiveKit/pkgs/container/whisperlivekit "GitHub Packages");
-  
-___  
+
+___
 
 ## _prop\zqinfoss
 
-- A command-line tool for parsing Steam game links, automatically retrieving game names, and generating links to SteamDB and HLTB queries. It includes local caching to optimize query speed.
-- Build it, or download the EXE and double-click to run it.
-  - Quick start: Click the link in the top-left corner of the Steam client to copy it, then paste it directly into the CLI and press Enter to begin the query.
+- A portable Rust command-line tool for parsing Steam game links and automatically generating SteamDB and HowLongToBeat query links (currently `v1.2.0`, with version info embedded in the Windows executable properties);
+- Automatically detects non-Latin game names (Chinese, Japanese, Korean, Cyrillic, Arabic, Thai, etc.) in URL slugs and falls back to the Steam API with `&l=english` to fetch English names so HowLongToBeat queries work properly;
+- Fully portable single-file cache: creates `ge-mu-info-list.json` next to the executable only when saving new entries (no extra folders or files anywhere else; automatically deletes the file when the last entry is removed);
+- Build it using `cargo build --release`;
+- View the instructions via `.\target\release\zqinfoss.exe --help`;
+  - Or use `cargo run --release -- --help`;
+- Check the version via `.\target\release\zqinfoss.exe -V` (or `--version`);
+- Run a direct CLI query with `.\target\release\zqinfoss.exe "<Steam game URL>" [custom_cache_path]`;
+- Or download the EXE and double-click to run it (interactive mode):
+  - Quick start: Copy the game link from the top-left corner of the Steam client, paste it directly into the window, and press Enter to query;
+  - Manage cache: `cache list` to view entries, `cache remove <appid>` to delete a single entry, or `cache clear` to remove the cache file;
+  - Change path: `setpath` to temporarily switch the cache file location;
+  - Exit: enter `ttt`;

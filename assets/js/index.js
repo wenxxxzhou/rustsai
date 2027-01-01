@@ -1,7 +1,7 @@
 const projectNames = [
-  "edl2srt @GLM-5.2",
-  "WhisperLiveKitp @Claude Sonnet 5",
-  "qinfoss @GLM-5.2",
+  "edl2srt",
+  "WhisperLiveKitp",
+  "zqinfoss",
 ];
 
 const canvas = document.getElementById("matrixCanvas");
@@ -9,11 +9,11 @@ const ctx = canvas.getContext("2d");
 const projectNameEl = document.getElementById("projectName");
 
 const glyphSets = [
-  "01",
   "0123456789",
-  "ABCDEFGHIJKLMNOPQRSTUVWXYZ",
-  "アイウエオカキクケコサシスセソタチツテト",
-  "$#@%&*+=<>?/|"
+  "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz",
+  "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヰヱヲンガギグゲゴザジズゼゾダヂヅデドバビブベボパピプペポヴ",
+  "あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんがぎぐげござじずぜぞだぢづでどばびぶべぼぱぴぷぺぽゔ",
+  "`~!@#$%^&*()-_=+[{]}\\|;:'\",<.>/?"
 ];
 
 let width = 0;
@@ -25,6 +25,7 @@ let fontSize = 20;
 let columnGap = 20;
 let projectIndex = 0;
 let projectTimer = null;
+let projectSwapTimer = null;
 
 function pickRandom(source) {
   return source[Math.floor(Math.random() * source.length)];
@@ -41,52 +42,67 @@ function updateProjectName() {
     return;
   }
 
+  if (projectSwapTimer) {
+    clearTimeout(projectSwapTimer);
+    projectSwapTimer = null;
+  }
+
   projectNameEl.style.opacity = "0.35";
 
-  setTimeout(() => {
+  projectSwapTimer = setTimeout(() => {
     projectNameEl.textContent = projectNames[projectIndex];
     projectNameEl.style.opacity = "1";
     projectIndex = (projectIndex + 1) % projectNames.length;
+    projectSwapTimer = null;
   }, 180);
 }
 
 function startProjectTicker() {
   updateProjectName();
-
-  if (projectTimer) {
-    clearInterval(projectTimer);
-  }
-
+  stopProjectTicker();
   projectTimer = setInterval(updateProjectName, 2200);
 }
 
+function stopProjectTicker() {
+  if (projectTimer) {
+    clearInterval(projectTimer);
+    projectTimer = null;
+  }
+  if (projectSwapTimer) {
+    clearTimeout(projectSwapTimer);
+    projectSwapTimer = null;
+  }
+}
+
 function createStream(x) {
+  const length = 14 + Math.floor(Math.random() * 16);
   return {
     x,
     y: Math.random() * -height,
     speed: 0.9 + Math.random() * 1.2,
-    length: 14 + Math.floor(Math.random() * 16),
+    length,
     alpha: 0.72 + Math.random() * 0.22,
-    chars: Array.from({ length: 48 }, () => randomGlyph())
+    chars: Array.from({ length }, () => randomGlyph())
   };
 }
 
 function resizeCanvas() {
   width = window.innerWidth;
   height = window.innerHeight;
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
 
-  canvas.width = width * devicePixelRatio;
-  canvas.height = height * devicePixelRatio;
+  canvas.width = width * dpr;
+  canvas.height = height * dpr;
   canvas.style.width = `${width}px`;
   canvas.style.height = `${height}px`;
 
-  ctx.setTransform(1, 0, 0, 1, 0, 0);
-  ctx.scale(devicePixelRatio, devicePixelRatio);
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   ctx.textBaseline = "top";
   ctx.textAlign = "left";
 
   fontSize = width < 768 ? 16 : 20;
   columnGap = fontSize;
+  ctx.font = `${fontSize}px monospace`;
 
   const count = Math.ceil(width / columnGap);
   streams = [];
@@ -113,22 +129,24 @@ function drawChar(stream, index, headY) {
     ? randomGlyph()
     : stream.chars[index % stream.chars.length];
 
-  ctx.font = `${fontSize}px monospace`;
-
   if (index === 0) {
-    ctx.fillStyle = `rgba(235,255,235,${Math.min(1, alpha + 0.18)})`;
+    ctx.fillStyle = "#ebffeb";
+    ctx.globalAlpha = Math.min(1, alpha + 0.18);
     ctx.shadowColor = "rgba(160,255,180,0.55)";
     ctx.shadowBlur = 6;
   } else if (index < 4) {
-    ctx.fillStyle = `rgba(150,255,170,${Math.min(1, alpha)})`;
+    ctx.fillStyle = "#96ffaa";
+    ctx.globalAlpha = Math.min(1, alpha);
     ctx.shadowColor = "rgba(60,255,100,0.18)";
     ctx.shadowBlur = 2;
   } else {
-    ctx.fillStyle = `rgba(20,255,70,${alpha})`;
+    ctx.fillStyle = "#14ff46";
+    ctx.globalAlpha = alpha;
     ctx.shadowBlur = 0;
   }
 
   ctx.fillText(glyph, stream.x, y);
+  ctx.globalAlpha = 1;
 }
 
 function updateStream(stream, deltaFactor) {
@@ -147,11 +165,12 @@ function updateStream(stream, deltaFactor) {
   }
 
   if (stream.y - stream.length * fontSize > height && Math.random() > 0.985) {
+    const length = 14 + Math.floor(Math.random() * 16);
     stream.y = Math.random() * -height * 0.3;
     stream.speed = 0.9 + Math.random() * 1.2;
-    stream.length = 14 + Math.floor(Math.random() * 16);
+    stream.length = length;
     stream.alpha = 0.72 + Math.random() * 0.22;
-    stream.chars = Array.from({ length: 48 }, () => randomGlyph());
+    stream.chars = Array.from({ length }, () => randomGlyph());
   }
 }
 
@@ -175,9 +194,7 @@ function draw(timestamp = 0) {
 }
 
 function startMatrix() {
-  if (animationId) {
-    cancelAnimationFrame(animationId);
-  }
+  stopMatrix();
 
   resizeCanvas();
   ctx.fillStyle = "#000";
@@ -185,6 +202,27 @@ function startMatrix() {
   lastTime = performance.now();
   draw(lastTime);
 }
+
+function stopMatrix() {
+  if (animationId) {
+    cancelAnimationFrame(animationId);
+    animationId = null;
+  }
+}
+
+// 切到后台标签页时暂停渲染与轮播，省电且避免切回时跳帧
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    stopMatrix();
+    stopProjectTicker();
+  } else {
+    lastTime = performance.now();
+    if (!animationId) {
+      draw(lastTime);
+    }
+    startProjectTicker();
+  }
+});
 
 let resizeTimer = null;
 window.addEventListener("resize", () => {
