@@ -6,7 +6,7 @@ ___
 
 > 我很高兴能利用 AI 编写出一些脚本。我由衷感谢那些不断突破科学边界的人类们。当然，也要感谢这些「机器？」本身。
 >
-> README 的大部分文本由 [Gemini](https://gemini.google.com/ "gemini.google.com") 或 [Hy-MT](https://github.com/Tencent-Hunyuan/Hy-MT "github") 翻译。
+> README 的大部分文本由 [Gemini](https://deepmind.google/models/gemini/ "deepmind.google") 或 [Hy-MT](https://github.com/Tencent-Hunyuan/Hy-MT "github") 翻译。
 
 ___
 

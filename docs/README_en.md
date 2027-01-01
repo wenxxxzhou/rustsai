@@ -6,7 +6,7 @@ ___
 
 > I’m thrilled to have put together some scripts using AI. My sincere thanks go out to those pushing the boundaries of science, and of course, to the "machines?" themselves.
 >
-> Most of the README's text was translated by [Gemini](https://gemini.google.com/ "gemini.google.com") or [Hy-MT](https://github.com/Tencent-Hunyuan/Hy-MT "github").
+> Most of the README's text was translated by [Gemini](https://deepmind.google/models/gemini/ "deepmind.google") or [Hy-MT](https://github.com/Tencent-Hunyuan/Hy-MT "github").
 
 ___
 
