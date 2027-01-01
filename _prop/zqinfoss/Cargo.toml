@@ -1,27 +1,53 @@
+# ============================================================
+# [package] —— 项目（在 Rust 里叫 crate）的基本元数据
+# ============================================================
 [package]
+name = "zqinfoss"                                        # 包名（只用小写字母、数字和 -/_，方便 Cargo 管理）
+version = "1.2.0"                                        # 语义化版本号：主版本.次版本.修订号
+edition = "2024"                                         # 使用的 Rust 语言版本（决定了可用哪些新语法）
+description = "Steam 游戏链接快速生成 SteamDB 与 HLTB 查询链接的便携工具"
+
+# ============================================================
+# [[bin]] —— 指定编译出的可执行文件（二进制目标）
+# 注意：Rust/Cargo 的 crate 名不能包含 '.'，所以这里保持合法名 zqinfoss；
+# 发布时按 FlClash 风格重命名为 zqinfoss-1.2.0-windows-amd64-portable.exe 即可
+# ============================================================
+[[bin]]
 name = "zqinfoss"
-version = "0.1.0"
-edition = "2024"
+path = "src/main.rs"
 
+# ============================================================
+# [dependencies] —— 运行时依赖（会被编译进最终程序里）
+# ============================================================
 [dependencies]
-# 异步运行时核心，提供 async/await 支持，features 启用全功能 (包含文件IO、网络等)
-tokio = { version = "1", features = ["full"] }
+# tokio：Rust 最常用的异步运行时（类似 Go 的 goroutine 调度器）
+# features 用于“按需启用”功能，只开用到的能加快编译、减小 exe 体积：
+#   rt     -> 单线程运行时与 spawn_blocking
+#   macros -> 提供 #[tokio::main] 宏
+#   fs     -> 异步文件读写（tokio::fs）
+#   time   -> 异步定时器（tokio::time::sleep）
+tokio = { version = "1", features = ["rt", "macros", "fs", "time"] }
 
-# HTTP 客户端库，用于请求 Steam API 获取游戏名称
-# 0.12 是目前的最新主版本，底层已升级至 hyper 1.0，性能与兼容性更好
-# 启用 json feature 以便直接将响应解析为 serde_json::Value
+# reqwest：异步 HTTP 客户端，用来请求 Steam API
+# json feature 允许直接用 .json() 把响应体解析成 serde_json::Value
 reqwest = { version = "0.12", features = ["json"] }
 
-# 序列化与反序列化框架，用于读写 JSON 缓存和生成输出
-# 启用 derive 以便使用 #[derive(Serialize)] 宏
+# serde：Rust 生态标准的序列化/反序列化框架
+# derive feature 提供 #[derive(Serialize)] 宏，自动为结构体生成 JSON 转换代码
 serde = { version = "1", features = ["derive"] }
 
-# JSON 解析库，配合 serde 使用，处理缓存文件和 API 响应
+# serde_json：serde 的 JSON 格式实现，负责读写缓存文件和解析 Steam API 返回
 serde_json = "1"
 
-# URL 编码库，用于将游戏名安全地拼接到 HLTB 查询链接中 (例如空格转为 %20)
+# urlencoding：负责 URL 百分号编码（encode）与解码（decode）
 urlencoding = "2.1"
 
-# 进度条库，用于在请求网络或解析时显示动态旋转动画 (spinner)，提升交互体验
-# 0.18 是目前的最新主版本
+# indicatif：命令行进度条/旋转动画（spinner），提升等待网络请求时的体验
 indicatif = "0.18"
+
+# ============================================================
+# [build-dependencies] —— 编译期依赖（只给 build.rs 用，不会打进 exe）
+# ============================================================
+[build-dependencies]
+# winresource：仅在编译 Windows exe 时向 PE 资源段写入版本、产品名、描述信息
+winresource = "0.1"
