@@ -1,0 +1,56 @@
+# ============================================================
+# [package] —— 项目（在 Rust 里叫 crate）的基本元数据
+# ============================================================
+[package]
+name = "browsersss"                                      # 包名（只用小写字母、数字和 -/_，方便 Cargo 管理）
+version = "0.2.0"                                        # 语义化版本号：主版本.次版本.修订号
+edition = "2024"                                         # 使用的 Rust 语言版本（对齐 edl2srt / zqinfoss）
+description = "Windows 11 默认浏览器选择中间件（纯裸 Win32 轻量弹窗）"
+
+# ============================================================
+# [[bin]] —— 指定编译出的可执行文件（二进制目标）
+# ============================================================
+[[bin]]
+name = "browsersss"
+path = "src/main.rs"
+
+# ============================================================
+# [dependencies] —— 运行时依赖（会被编译进最终程序里）
+# 只启用真正用到的 Win32 模块，避免无谓增大体积与编译时间；
+# 不引入任何 GPU / DirectX / OpenGL / WebView 框架。
+# ============================================================
+[dependencies]
+# windows：微软官方 Win32 API 绑定，按需启用最小 feature 集合
+windows = { version = "0.58", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Dwm",
+    "Win32_Graphics_Gdi",
+    "Win32_Security",
+    "Win32_System_DataExchange",
+    "Win32_System_LibraryLoader",
+    "Win32_System_Memory",
+    "Win32_System_Registry",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+] }
+
+# serde / serde_json：读写 exe 同目录下的 browsersss.json 配置文件
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+# ============================================================
+# [build-dependencies] —— 编译期依赖（只给 build.rs 用，不会打进 exe）
+# ============================================================
+[build-dependencies]
+# winresource：仅在编译 Windows exe 时向 PE 资源段写入版本、产品名、描述信息
+winresource = "0.1"
+
+# ============================================================
+# [profile.release] —— 发布构建优化，进一步压小体积并加快冷启动
+# ============================================================
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = "symbols"

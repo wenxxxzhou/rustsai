@@ -2,6 +2,7 @@ const projectNames = [
   "edl2srt",
   "WhisperLiveKitp",
   "zqinfoss",
+  "browsersss",
 ];
 
 const canvas = document.getElementById("matrixCanvas");

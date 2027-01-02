@@ -42,3 +42,19 @@ ___
   - 管理记录：`cache list` 查看、`cache remove <appid>` 删除单条、`cache clear` 直接删掉缓存文件；
   - 切换路径：`setpath` 临时修改缓存位置；
   - 退出程序：输入 `ttt`；
+
+___
+
+## _prop\browsersss
+
+- 一个基于纯裸 Win32（`windows` crate，零 WebView / GPU 框架）的 Windows 11 默认浏览器选择中间件（当前 `v0.2.0`，exe 文件属性内置版本信息与 Windows 10/11 清单）；
+- 按需启动、零后台常驻、零系统托盘与开机自启，选完浏览器或关闭弹窗后立即退出释放进程；
+- 仅在当前用户 `HKCU` 独立命名空间注册/清理 `browsersss.URL`、`StartMenuInternet\browsersss` 与 `RegisteredApplications` 单条键值，不触碰 `UserChoice` 或其他浏览器配置；
+- 配置文件 `browsersss.json` 严格存放在 `exe` 同级目录，不向 `AppData`、`Temp` 或系统目录写入任何文件；
+- 构建 `cargo build --release`；
+- 常用命令行参数：
+  - 注册默认浏览器：`.\target\release\browsersss.exe --register`
+  - 清理注册表：`.\target\release\browsersss.exe --unregister`
+  - 直接唤起选择器：`.\target\release\browsersss.exe <URL>`
+- 或下载 EXE 后双击运行（管理窗口）：提供「注册默认浏览器 / 使用指南 / 删除注册表」三个入口，右键弹窗内任意位置可关闭弹窗；
+- 选择器交互：支持鼠标点选、数字键 `1-9`、`↑↓ + Enter`、`Esc`、失焦或右键关闭；点击顶部链接可复制并在 `800ms` 内显示 `C!` 反馈；

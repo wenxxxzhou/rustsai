@@ -42,3 +42,19 @@ ___
   - Manage cache: `cache list` to view entries, `cache remove <appid>` to delete a single entry, or `cache clear` to remove the cache file;
   - Change path: `setpath` to temporarily switch the cache file location;
   - Exit: enter `ttt`;
+
+___
+
+## _prop\browsersss
+
+- A pure bare Win32 (`windows` crate, no WebView / GPU framework) default-browser chooser middleware for Windows 11 (currently `v0.2.0`, with version info and a Windows 10/11 manifest embedded in the executable);
+- On-demand launch with zero background processes, zero tray icons, and zero autostart—exits immediately after selecting a browser or closing the popup;
+- Isolated `HKCU` registry entries only (`browsersss.URL`, `StartMenuInternet\browsersss`, and a single value under `RegisteredApplications`); never touches `UserChoice` or other browsers' keys;
+- Portable config: `browsersss.json` lives strictly next to the executable, with no files written to `AppData`, `Temp`, or system directories;
+- Build it using `cargo build --release`;
+- CLI options:
+  - Register: `.\target\release\browsersss.exe --register`
+  - Unregister: `.\target\release\browsersss.exe --unregister`
+  - Open picker directly: `.\target\release\browsersss.exe <URL>`
+- Or download the EXE and double-click to open the manager window with actions for Register / Guide / Unregister; right-click anywhere inside the popup to close;
+- Picker controls: mouse click, number keys `1-9`, `↑↓ + Enter`, `Esc`, focus loss, or right-click to close; click the top URL to copy with an `800ms` `C!` indicator;
